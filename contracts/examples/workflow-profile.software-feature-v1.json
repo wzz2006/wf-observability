@@ -1,0 +1,77 @@
+{
+  "schema_version": "1.0",
+  "id": "software-feature-v1",
+  "version": "1.0.0",
+  "display_name": "软件特性交付",
+  "description": "包含设计评审与发布审批的软件特性工作流。",
+  "stages": [
+    {
+      "id": "discover",
+      "name": "需求澄清",
+      "order": 0
+    },
+    {
+      "id": "design",
+      "name": "设计",
+      "order": 1
+    },
+    {
+      "id": "implement",
+      "name": "实现",
+      "order": 2
+    },
+    {
+      "id": "verify",
+      "name": "验证",
+      "order": 3
+    },
+    {
+      "id": "release",
+      "name": "发布",
+      "order": 4
+    }
+  ],
+  "roles": [
+    {
+      "id": "product",
+      "name": "产品负责人",
+      "capabilities": ["scope", "approve_design"]
+    },
+    {
+      "id": "engineer",
+      "name": "开发工程师",
+      "capabilities": ["write_code", "run_tests"]
+    },
+    {
+      "id": "reviewer",
+      "name": "评审员",
+      "capabilities": ["code_review", "approve_release"]
+    }
+  ],
+  "execution": {
+    "max_concurrency": 4,
+    "task_timeout_seconds": 1800,
+    "max_attempts": 3,
+    "retry_backoff_seconds": [5, 15, 30],
+    "allowed_tools": ["workspace_write", "test_runner"]
+  },
+  "approvals": [
+    {
+      "id": "design-approved",
+      "stage_id": "design",
+      "required_role": "product",
+      "reason": "设计进入实现前需要产品负责人确认范围。"
+    },
+    {
+      "id": "release-approved",
+      "stage_id": "release",
+      "required_role": "reviewer",
+      "reason": "发布前需要独立评审员确认验证证据。"
+    }
+  ],
+  "observability": {
+    "event_retention_days": 365,
+    "artifact_retention_days": 180,
+    "redact_fields": ["authorization", "cookie", "api_key", "env"]
+  }
+}

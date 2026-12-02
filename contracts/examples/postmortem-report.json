@@ -1,0 +1,58 @@
+{
+  "schema_version": "1.0",
+  "run_id": "run_meeting_room_001",
+  "generated_at": "2026-12-02T10:01:00.000+08:00",
+  "plan": {
+    "revision_id": "plan_rev_meeting_room_7",
+    "hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  "actual": {
+    "status": "SUCCEEDED",
+    "started_at": "2026-12-02T10:00:00.010+08:00",
+    "ended_at": "2026-12-02T10:00:00.480+08:00",
+    "duration_ms": 470,
+    "task_count": 4,
+    "completed": 4,
+    "failed": 0,
+    "retried": 0,
+    "human_interventions": 0
+  },
+  "metrics": {
+    "queue_wait_ms": 10,
+    "execution_ms": 450,
+    "approval_wait_ms": 0,
+    "token_input": 0,
+    "token_output": 0,
+    "estimated_cost": 0
+  },
+  "critical_path": [
+    "prepare",
+    "validate_conflict",
+    "summarize"
+  ],
+  "event_range": {
+    "first_seq": 1,
+    "last_seq": 29,
+    "count": 29
+  },
+  "findings": [
+    {
+      "id": "PM-01",
+      "severity": "info",
+      "summary": "两个验证任务成功并行执行，关键路径为准备、冲突校验和汇总。",
+      "evidence_event_ids": [
+        "00000000-0000-4000-8000-000000000008",
+        "00000000-0000-4000-8000-000000000009",
+        "00000000-0000-4000-8000-000000000021"
+      ],
+      "action": "保留该并行结构，并在真实工具接入后复核关键路径。"
+    }
+  ],
+  "artifact_lineage": [
+    {
+      "artifact_id": "art_validation_report_v1",
+      "producer_task_id": "summarize",
+      "content_hash": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    }
+  ]
+}

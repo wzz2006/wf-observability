@@ -2,6 +2,8 @@
 
 方案版本：v0.1（2026-11-30）
 
+实现状态：完整纵向原型已可运行，包含事件持久化、实时观测、执行交互和事后复盘。
+
 本目录用于组织课堂作业 3 的方案、执行契约、原型样例、联调记录和验收证据。主实现采用增量扩展，不复制或重写已有两套应用。
 
 ## 一句话方案
@@ -27,6 +29,25 @@
 - [总体方案](docs/SOLUTION.md)：目标、架构、界面、集成策略和边界。
 - [观测数据与执行契约](docs/OBSERVATION_MODEL.md)：实体、事件、状态、恢复、追溯和隐私规则。
 - [三周路线与分工](docs/ROADMAP_AND_TEAM.md)：里程碑、负责人、依赖、验收场景和协作机制。
+
+## 当前原型
+
+第一步已交付：
+
+- [Event Schema](contracts/run-event.schema.json) 与 [Snapshot Schema](contracts/run-snapshot.schema.json)。
+- 两套 [Workflow Profile](contracts/examples/workflow-profile.lightweight-service-v1.json)。
+- 三阶段、四任务、29 条事件的可重放 Run。
+- 支持 `--at-seq`、重复事件幂等、断号拒绝和快照投影的 Python CLI。
+- 可运行的本地 Web 工作台：运行列表、实时流程画布、节点检查器、时间线、历史回放和复盘。
+- 正常完成、失败重试、人工审批三种场景，以及暂停、恢复、取消、重试和审批交互。
+
+一键启动：
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/start.ps1 -OpenBrowser
+```
+
+默认地址：<http://127.0.0.1:8000>。详细说明见 [原型说明](prototype/README.md)。
 
 ## 目录约定
 

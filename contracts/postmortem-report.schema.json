@@ -1,0 +1,218 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://wf-observability.local/schemas/postmortem-report.schema.json",
+  "title": "PostmortemReport",
+  "description": "Read-only postmortem derived from one immutable run event range.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "run_id",
+    "generated_at",
+    "plan",
+    "actual",
+    "metrics",
+    "critical_path",
+    "event_range",
+    "findings",
+    "artifact_lineage"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "run_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "generated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "plan": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["revision_id", "hash"],
+      "properties": {
+        "revision_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "hash": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        }
+      }
+    },
+    "actual": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "started_at",
+        "ended_at",
+        "duration_ms",
+        "task_count",
+        "completed",
+        "failed",
+        "retried",
+        "human_interventions"
+      ],
+      "properties": {
+        "status": {
+          "type": "string",
+          "minLength": 1
+        },
+        "started_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "ended_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "duration_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "task_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "completed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "failed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "retried": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "human_interventions": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "metrics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "queue_wait_ms",
+        "execution_ms",
+        "approval_wait_ms",
+        "token_input",
+        "token_output",
+        "estimated_cost"
+      ],
+      "properties": {
+        "queue_wait_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "execution_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "approval_wait_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "token_input": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "token_output": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "estimated_cost": {
+          "type": ["number", "null"],
+          "minimum": 0
+        }
+      }
+    },
+    "critical_path": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "event_range": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["first_seq", "last_seq", "count"],
+      "properties": {
+        "first_seq": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "last_seq": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "severity", "summary", "evidence_event_ids", "action"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "severity": {
+            "enum": ["info", "warning", "critical"]
+          },
+          "summary": {
+            "type": "string",
+            "minLength": 1
+          },
+          "evidence_event_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "action": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "artifact_lineage": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["artifact_id", "producer_task_id", "content_hash"],
+        "properties": {
+          "artifact_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "producer_task_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "content_hash": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          }
+        }
+      }
+    }
+  }
+}

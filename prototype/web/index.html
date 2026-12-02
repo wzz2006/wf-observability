@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="FlowStudio workflow observability prototype"
+    />
+    <title>WF Observatory</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <span></span><span></span><span></span>
+          </div>
+          <div>
+            <div class="brand-title">WF Observatory</div>
+            <div class="brand-subtitle">执行观测与复盘</div>
+          </div>
+        </div>
+
+        <section class="launcher">
+          <div class="section-label">新建演示 Run</div>
+          <label>
+            <span>流程配置</span>
+            <select id="profileSelect"></select>
+          </label>
+          <label>
+            <span>执行场景</span>
+            <select id="scenarioSelect">
+              <option value="success">正常执行</option>
+              <option value="retry">失败后重试</option>
+              <option value="approval">人工审批</option>
+            </select>
+          </label>
+          <button id="createRunButton" class="button button-primary button-wide">
+            <span class="button-symbol">+</span>
+            启动 Run
+          </button>
+        </section>
+
+        <div class="runs-heading">
+          <div class="section-label">运行记录</div>
+          <button id="refreshRunsButton" class="icon-button" title="刷新运行列表">
+            ↻
+          </button>
+        </div>
+        <div id="runsList" class="runs-list" aria-live="polite"></div>
+
+        <div class="sidebar-footer">
+          <span class="connection-dot"></span>
+          <span>本地事件账本</span>
+          <span class="footer-version">v0.1</span>
+        </div>
+      </aside>
+
+      <main class="workspace">
+        <header class="topbar">
+          <div class="run-heading">
+            <div id="runBreadcrumb" class="eyebrow">选择一条运行记录</div>
+            <div class="title-line">
+              <h1 id="runTitle">Workflow Run</h1>
+              <span id="runStatus" class="status-badge status-neutral">未选择</span>
+            </div>
+            <div id="runMeta" class="run-meta">从左侧选择 Run 或创建一个新 Run。</div>
+          </div>
+          <div id="runActions" class="toolbar-actions"></div>
+        </header>
+
+        <section id="metricsStrip" class="metrics-strip"></section>
+
+        <nav class="tabs" aria-label="工作区视图">
+          <button class="tab active" data-tab="overview">实时流程</button>
+          <button class="tab" data-tab="timeline">事件时间线</button>
+          <button class="tab" data-tab="postmortem">事后复盘</button>
+        </nav>
+
+        <section id="overviewPanel" class="content-panel active">
+          <div class="flow-toolbar">
+            <div class="flow-legend">
+              <span><i class="legend-dot status-running"></i>运行中</span>
+              <span><i class="legend-dot status-succeeded"></i>已完成</span>
+              <span><i class="legend-dot status-failed"></i>失败</span>
+              <span><i class="legend-dot status-waiting_approval"></i>待审批</span>
+            </div>
+            <div id="streamState" class="stream-state">
+              <span class="connection-dot"></span>
+              <span>等待连接</span>
+            </div>
+          </div>
+          <div class="observability-grid">
+            <div id="flowViewport" class="flow-viewport">
+              <div id="replayBanner" class="replay-banner hidden">
+                <span>正在查看 <strong id="replaySeq"></strong> 的历史快照</span>
+                <button id="exitReplayButton" class="text-button">返回实时状态</button>
+              </div>
+              <div id="flowBoard" class="flow-board">
+                <svg id="edgeLayer" class="edge-layer" aria-hidden="true"></svg>
+                <div id="emptyState" class="empty-state">
+                  <div class="empty-icon">◎</div>
+                  <h2>还没有可观察的 Run</h2>
+                  <p>在左侧选择流程配置并启动一个演示 Run。</p>
+                </div>
+              </div>
+            </div>
+            <aside id="inspector" class="inspector">
+              <div class="inspector-empty">
+                <div class="section-label">节点检查器</div>
+                <p>点击流程节点查看 Attempt、工具调用、产物和审批记录。</p>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <section id="timelinePanel" class="content-panel">
+          <div class="panel-card">
+            <div class="panel-heading">
+              <div>
+                <div class="section-label">不可变事实流</div>
+                <h2>事件时间线</h2>
+              </div>
+              <button id="reloadEventsButton" class="button button-secondary">
+                刷新事件
+              </button>
+            </div>
+            <div class="replay-controls">
+              <label for="replayRange">历史回放位置</label>
+              <input id="replayRange" type="range" min="1" max="1" value="1" />
+              <output id="replayRangeLabel">seq 1</output>
+            </div>
+            <div id="eventTimeline" class="event-timeline"></div>
+          </div>
+        </section>
+
+        <section id="postmortemPanel" class="content-panel">
+          <div id="postmortemContent" class="postmortem-content">
+            <div class="panel-card empty-state">
+              <div class="empty-icon">◇</div>
+              <h2>选择一条 Run 查看复盘</h2>
+              <p>复盘报告由事件账本计算得出，不会重新执行副作用。</p>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <script src="/app.js" defer></script>
+  </body>
+</html>

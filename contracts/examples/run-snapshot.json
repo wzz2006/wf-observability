@@ -1,0 +1,161 @@
+{
+  "schema_version": "1.0",
+  "run": {
+    "id": "run_meeting_room_001",
+    "status": "SUCCEEDED",
+    "snapshot_seq": 29,
+    "last_event_id": "00000000-0000-4000-8000-000000000029",
+    "plan_revision_id": "plan_rev_meeting_room_7",
+    "plan_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "profile_id": "lightweight-service-v1",
+    "profile_version": "1.0.0",
+    "correlation_id": "prj_meeting_room",
+    "created_at": "2026-12-02T10:00:00.000+08:00",
+    "started_at": "2026-12-02T10:00:00.010+08:00",
+    "ended_at": "2026-12-02T10:00:00.480+08:00"
+  },
+  "tasks": [
+    {
+      "task_id": "prepare",
+      "name": "准备场地与输入",
+      "stage_id": "prepare",
+      "status": "SUCCEEDED",
+      "dependencies": [],
+      "attempt_count": 1,
+      "active_attempt_id": null,
+      "artifact_ids": [],
+      "started_at": "2026-12-02T10:00:00.030+08:00",
+      "ended_at": "2026-12-02T10:00:00.170+08:00"
+    },
+    {
+      "task_id": "validate_availability",
+      "name": "校验可用时段",
+      "stage_id": "validate",
+      "status": "SUCCEEDED",
+      "dependencies": [
+        "prepare"
+      ],
+      "attempt_count": 1,
+      "active_attempt_id": null,
+      "artifact_ids": [],
+      "started_at": "2026-12-02T10:00:00.200+08:00",
+      "ended_at": "2026-12-02T10:00:00.360+08:00"
+    },
+    {
+      "task_id": "validate_conflict",
+      "name": "校验重叠规则",
+      "stage_id": "validate",
+      "status": "SUCCEEDED",
+      "dependencies": [
+        "prepare"
+      ],
+      "attempt_count": 1,
+      "active_attempt_id": null,
+      "artifact_ids": [],
+      "started_at": "2026-12-02T10:00:00.230+08:00",
+      "ended_at": "2026-12-02T10:00:00.380+08:00"
+    },
+    {
+      "task_id": "summarize",
+      "name": "汇总验证证据",
+      "stage_id": "deliver",
+      "status": "SUCCEEDED",
+      "dependencies": [
+        "validate_availability",
+        "validate_conflict"
+      ],
+      "attempt_count": 1,
+      "active_attempt_id": null,
+      "artifact_ids": [
+        "art_validation_report_v1"
+      ],
+      "started_at": "2026-12-02T10:00:00.400+08:00",
+      "ended_at": "2026-12-02T10:00:00.470+08:00"
+    }
+  ],
+  "attempts": [
+    {
+      "attempt_id": "att_prepare_1",
+      "task_id": "prepare",
+      "attempt_no": 1,
+      "status": "SUCCEEDED",
+      "started_at": "2026-12-02T10:00:00.040+08:00",
+      "ended_at": "2026-12-02T10:00:00.160+08:00",
+      "duration_ms": 120
+    },
+    {
+      "attempt_id": "att_availability_1",
+      "task_id": "validate_availability",
+      "attempt_no": 1,
+      "status": "SUCCEEDED",
+      "started_at": "2026-12-02T10:00:00.210+08:00",
+      "ended_at": "2026-12-02T10:00:00.350+08:00",
+      "duration_ms": 140
+    },
+    {
+      "attempt_id": "att_conflict_1",
+      "task_id": "validate_conflict",
+      "attempt_no": 1,
+      "status": "SUCCEEDED",
+      "started_at": "2026-12-02T10:00:00.240+08:00",
+      "ended_at": "2026-12-02T10:00:00.370+08:00",
+      "duration_ms": 130
+    },
+    {
+      "attempt_id": "att_summary_1",
+      "task_id": "summarize",
+      "attempt_no": 1,
+      "status": "SUCCEEDED",
+      "started_at": "2026-12-02T10:00:00.410+08:00",
+      "ended_at": "2026-12-02T10:00:00.460+08:00",
+      "duration_ms": 50
+    }
+  ],
+  "tools": [
+    {
+      "tool_call_id": "tc_avail_1",
+      "tool_name": "availability_check",
+      "task_id": "validate_availability",
+      "status": "SUCCEEDED",
+      "attempt_id": "att_availability_1",
+      "started_at": "2026-12-02T10:00:00.220+08:00",
+      "ended_at": "2026-12-02T10:00:00.310+08:00",
+      "duration_ms": 90
+    },
+    {
+      "tool_call_id": "tc_conflict_1",
+      "tool_name": "conflict_check",
+      "task_id": "validate_conflict",
+      "status": "SUCCEEDED",
+      "attempt_id": "att_conflict_1",
+      "started_at": "2026-12-02T10:00:00.250+08:00",
+      "ended_at": "2026-12-02T10:00:00.340+08:00",
+      "duration_ms": 90
+    }
+  ],
+  "approvals": [],
+  "artifacts": [
+    {
+      "artifact_id": "art_validation_report_v1",
+      "producer_task_id": "summarize",
+      "producer_attempt_id": "att_summary_1",
+      "deliverable_id": "validation_report",
+      "schema_id": "validation-report.v1",
+      "content_hash": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "uri": "artifact://run_meeting_room_001/art_validation_report_v1",
+      "validation_status": "VALID",
+      "created_at": "2026-12-02T10:00:00.430+08:00"
+    }
+  ],
+  "counters": {
+    "total": 4,
+    "pending": 0,
+    "running": 0,
+    "waiting_approval": 0,
+    "completed": 4,
+    "failed": 0,
+    "blocked": 0,
+    "retrying": 0
+  },
+  "allowed_actions": []
+}
