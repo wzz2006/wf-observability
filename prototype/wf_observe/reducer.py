@@ -24,10 +24,10 @@ RUN_TARGET_TRANSITIONS: dict[str, tuple[str, set[str]]] = {
     "run.started": ("RUNNING", {"CREATED", "QUEUED", "PAUSED", "INTERRUPTED"}),
     "run.paused": ("PAUSED", {"RUNNING", "PAUSING"}),
     "run.resumed": ("RUNNING", {"PAUSED"}),
-    "run.canceling": ("CANCELING", {"RUNNING", "PAUSING", "PAUSED"}),
+    "run.canceling": ("CANCELING", {"RUNNING", "PAUSING", "PAUSED", "INTERRUPTED"}),
     "run.succeeded": ("SUCCEEDED", {"RUNNING"}),
     "run.failed": ("FAILED", {"RUNNING", "CANCELING", "INTERRUPTED"}),
-    "run.interrupted": ("INTERRUPTED", {"RUNNING"}),
+    "run.interrupted": ("INTERRUPTED", {"RUNNING", "PAUSED", "PAUSING", "CANCELING"}),
     "run.canceled": ("CANCELED", {"CREATED", "QUEUED", "RUNNING", "PAUSED", "CANCELING"}),
 }
 
@@ -329,8 +329,9 @@ def apply_event(state: RunState, event: dict[str, Any]) -> None:
     elif event_type in RUN_TARGET_TRANSITIONS:
         target, allowed = RUN_TARGET_TRANSITIONS[event_type]
         state.set_run_status(target, allowed)
-        if target == "RUNNING" and state.started_at is None:
-            state.started_at = str(event["occurred_at"])
+        if target == "RUNNING":
+            state.started_at = state.started_at or str(event["occurred_at"])
+            state.ended_at = None
         if target in RUN_TERMINAL_STATES or target == "INTERRUPTED":
             state.ended_at = str(event["occurred_at"])
         if target == "FAILED":

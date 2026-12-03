@@ -49,6 +49,32 @@ python -m prototype.wf_observe.demo --at-seq 17
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify.ps1
 ```
 
+## 基于冻结计划的执行服务
+
+配置后可通过 `POST /api/v1/execution-runs` 读取 A 的签收凭证和 B 已保存的计划与执行绑定。运行事件、快照与幂等回执保存到 `execution.sqlite3`。`POST /api/v1/runs` 继续用于内置模拟演示。
+
+从仓库根目录启动。使用每个执行服务独占的数据目录，配置文件保存在本机。
+
+```powershell
+python -m prototype.wf_observe.server --host 127.0.0.1 --port 8010 --data-dir D:/AI_Lab/wf-run-data --execution-config D:/AI_Lab/wf-execution.json
+```
+
+| 配置项 | 值 |
+| --- | --- |
+| `discussion_url`、`planning_url` | A、B 的可信 API 基址，例如 `http://127.0.0.1:8003` 和 `http://127.0.0.1:8002` |
+| `profiles[profile_id]` | 工作流配置，包含 `id/version/execution/approvals`。`execution` 指定 `max_concurrency`、`max_attempts` 和 `task_timeout_seconds` |
+| `targets[target_id]` | `repo` 为目标 Git 仓库的绝对路径，`base_commit` 为固定的完整提交，`max_agent_launches` 为真实编程尝试额度 |
+| `targets[target_id].check_commands` | 已登记验证命令，格式为命令 ID 到参数数组，例如 `{"todo.unit":["python","-B","-m","unittest","discover","-s","tests"]}` |
+| `targets[target_id].codex_command` | 可选的 Codex CLI 参数前缀，默认从本机解析 `codex` |
+
+启动请求包含 `session_id`、`draft_id`、`plan_revision_id`、`binding_id` 和 `mode`，并带 `Idempotency-Key`。`MOCK` 使用固定回执。`REAL` 的开发任务先验证工作区沙箱，再启动 Codex 和独立验证。沙箱预检失败时记录 `CHECK_SANDBOX_UNAVAILABLE`，可在有可用工作区沙箱的主机复测。
+
+Run 可沿用 `/runs/{id}`、`/events`、`/stream` 和 `/report` 查看。`/runs/{id}/context` 返回冻结版本和当前允许的任务操作。真实运行的暂停、恢复、取消、重试与审批需要当前 `expected_seq` 和 `Idempotency-Key`，审批附 `approval_id` 和理由。
+
+D 以 `execute(request) -> AttemptResult` 注册 `delivery.integrate/test/build`。处理器用 `ExecutionService.register_artifact` 登记本次尝试的产物，回传该引用。需要在途取消时，用 `attempt_cancellation(run_id, task_id, attempt_id)` 获取信号。真实 Run 创建前检查所需处理器。
+
+离线测试覆盖三仓契约样例、并行与汇合、重试和恢复、真实 Git 补丁格式及 D 产物登记。启动命令、处理器归属和验收条件见[公共契约](../docs/main-control/03-contracts.md)和[任务书](../docs/main-control/05-work-packages.md)。
+
 ## API
 
 | 方法 | 路径 | 用途 |

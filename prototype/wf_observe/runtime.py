@@ -42,6 +42,20 @@ def duration_ms(started_at: str | None, ended_at: str | None) -> int:
     return max(0, int((end - start).total_seconds() * 1000))
 
 
+def summarize_run(snapshot: dict[str, Any]) -> dict[str, Any]:
+    """从同一种快照生成真实运行和演示运行的列表条目。"""
+    run, counters = snapshot["run"], snapshot["counters"]
+    finished = counters["completed"] + counters["failed"] + counters["blocked"]
+    return {
+        "id": run["id"], "status": run["status"], "profile_id": run["profile_id"],
+        "created_at": run["created_at"], "started_at": run.get("started_at"),
+        "ended_at": run.get("ended_at"), "correlation_id": run["correlation_id"],
+        "snapshot_seq": run["snapshot_seq"],
+        "progress": round(100 * finished / counters["total"]) if counters["total"] else 0,
+        "counters": counters,
+    }
+
+
 WORKFLOW_PLANS: dict[str, list[dict[str, Any]]] = {
     "lightweight-service-v1": [
         {
@@ -308,36 +322,8 @@ class RunStore:
         return self.state(run_id, at_seq).as_snapshot()
 
     def list_runs(self) -> list[dict[str, Any]]:
-        summaries: list[dict[str, Any]] = []
         with self._lock:
-            for run_id in self._events:
-                snapshot = self.snapshot(run_id)
-                run = snapshot["run"]
-                progress = 0
-                if snapshot["counters"]["total"]:
-                    progress = round(
-                        100
-                        * (
-                            snapshot["counters"]["completed"]
-                            + snapshot["counters"]["failed"]
-                            + snapshot["counters"]["blocked"]
-                        )
-                        / snapshot["counters"]["total"]
-                    )
-                summaries.append(
-                    {
-                        "id": run_id,
-                        "status": run["status"],
-                        "profile_id": run["profile_id"],
-                        "created_at": run["created_at"],
-                        "started_at": run.get("started_at"),
-                        "ended_at": run.get("ended_at"),
-                        "correlation_id": run["correlation_id"],
-                        "snapshot_seq": run["snapshot_seq"],
-                        "progress": progress,
-                        "counters": snapshot["counters"],
-                    }
-                )
+            summaries = [summarize_run(self.snapshot(run_id)) for run_id in self._events]
         return sorted(
             summaries,
             key=lambda item: parse_time(item["created_at"]) or datetime.min.replace(tzinfo=timezone.utc),
@@ -349,8 +335,12 @@ class RunStore:
         return [json.loads(path.read_text(encoding="utf-8")) for path in paths]
 
     def report(self, run_id: str) -> dict[str, Any]:
-        events = self.events(run_id, limit=5000)
+        return self.report_events(self.events(run_id, limit=5000))
+
+    @staticmethod
+    def report_events(events: list[dict[str, Any]]) -> dict[str, Any]:
         state = reduce_events(events)
+        run_id = state.id
         snapshot = state.as_snapshot()
         run = snapshot["run"]
         attempts_by_task = {
@@ -459,6 +449,11 @@ class RunStore:
             event["actor"]["kind"] == "user" and event["type"].startswith("approval.")
             for event in events
         )
+        usage = [
+            event["payload"]["usage"] for event in events
+            if isinstance(event["payload"].get("usage"), dict)
+        ]
+        is_real = bool(events) and events[0]["payload"].get("mode") == "REAL"
         return {
             "schema_version": "1.0",
             "run_id": run_id,
@@ -482,9 +477,13 @@ class RunStore:
                 "queue_wait_ms": queue_wait_ms,
                 "execution_ms": execution_ms,
                 "approval_wait_ms": approval_wait_ms,
-                "token_input": 0,
-                "token_output": 0,
-                "estimated_cost": 0,
+                "token_input": sum(
+                    item["input_tokens"] for item in usage if type(item.get("input_tokens")) is int and item["input_tokens"] >= 0
+                ),
+                "token_output": sum(
+                    item["output_tokens"] for item in usage if type(item.get("output_tokens")) is int and item["output_tokens"] >= 0
+                ),
+                "estimated_cost": None if is_real else 0,
             },
             "critical_path": critical_path,
             "event_range": {
