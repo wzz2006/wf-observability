@@ -2,7 +2,7 @@
 
 方案版本：v0.1（2026-11-30）
 
-实现状态：完整纵向原型已可运行，包含事件持久化、实时观测、执行交互和事后复盘。
+实现状态：可独立运行的模拟原型，包含事件持久化、实时观测、执行交互和事后复盘。
 
 本目录用于组织课堂作业 3 的方案、执行契约、原型样例、联调记录和验收证据。主实现采用增量扩展，不复制或重写已有两套应用。
 
@@ -22,7 +22,7 @@
 | `SE-lib-main` | SpecRevision、PM Agent、任务拆分、依赖校验、并行批次、React Flow 画布 | 工作流中游：生成不可变 PlanRevision 并展示计划 |
 | 两套应用现有 SQLite/FastAPI/React 技术栈 | 本地可运行、事务、幂等、增量轮询、版本冲突处理 | 工作流下游：扩展 Run、Event、Artifact、审批与观测界面 |
 
-作业 3 的主代码建议继续落在 `SE-lib-main` 中，新目录负责方案、共享契约、跨仓样例和证据。讨论工作台通过 API 或已签收 JSON 交接，不直接读写 FlowStudio 数据库。
+作业 3 本轮架构由 [主控设计 v0.2](docs/main-control/README.md) 约定。`SE-lib` 负责规划和冻结计划，`wf-observability` 负责真实运行、软件集成与观测工作台，讨论工作台通过签收规格和凭证衔接。以下 v0.1 文档记录现有原型的设计。
 
 ## 方案文档
 
@@ -55,6 +55,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/start.ps1 -OpenBrows
 classwork-3-wf-observability/
 ├── README.md
 ├── docs/                 # 方案、契约说明、评审记录
+│   └── main-control/     # v0.2 主控架构、公共接口与模块任务
 ├── contracts/            # 跨模块 JSON Schema、OpenAPI 草案和示例
 ├── cases/                # 演示项目与端到端验收输入
 ├── prototype/            # 联调脚本、原型说明，不复制现有应用
@@ -70,9 +71,11 @@ classwork-3-wf-observability/
 5. “重放”只重建视图和状态，不重新产生副作用；重新执行必须显式创建新 Run。
 6. 流程定制先做声明式 Workflow Profile，不在首版引入任意脚本插件。
 
-## 首个联调闭环
+## v0.1 联调设计案例
 
-使用“会议室预约”案例：
+v0.1 以“会议室预约”说明联调闭环。v0.2 的真实交付以 [桌面待办](docs/main-control/06-acceptance.md) 验收。
+
+会议室预约的原设计步骤：
 
 1. 讨论工作台生成并签收 Design Spec。
 2. FlowStudio 导入规格，生成任务计划和 PlanRevision。
