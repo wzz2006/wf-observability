@@ -165,7 +165,7 @@ def _git_names(output):
     return {os.fsdecode(path) for path in output.split(b"\0") if path}
 
 
-def _make_patch(checkout, scratch, budget, base, git_marker, allowed):
+def _make_patch(checkout, scratch, budget, base, git_marker, allowed, *, exact_paths=None):
     _assert_base(checkout, budget, base, git_marker)
     files = _files(checkout, budget)
     # 独立索引比较磁盘最终内容，生成的 Git 对象也只写入临时目录。
@@ -201,6 +201,8 @@ def _make_patch(checkout, scratch, budget, base, git_marker, allowed):
         raise ExecutionError("PATCH_TOO_LARGE", "变更文件数量超过限制")
     if None in normalized or normalized - allowed or len(normalized) != len(changed):
         raise ExecutionError("WRITE_SCOPE_VIOLATION", "改动超出绑定的文件范围")
+    if exact_paths is not None and changed - exact_paths:
+        raise ExecutionError("WRITE_SCOPE_VIOLATION", "改动文件名与精确写入范围不匹配")
     if not names:
         raise ExecutionError("NO_CHANGES", "编码执行未产生有效变更", retryable=True)
     total_size = 0
